@@ -229,7 +229,8 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:700 12px var(--b
       <div><kbd>Shift</kbd> או <kbd>S</kbd> מגן, פנים מול האויב</div>
       <div><kbd>E</kbd> מתקפת <bdi>THIS IS SPARTA!</bdi></div>
       <div><kbd>Q</kbd> העמית המז'רז'ר דג דג מעמקים (10 ג'ל)</div>
-      <div><kbd>W</kbd> קפיצה (דרגה 2) · <kbd>R</kbd> זריקה (דרגה 3)</div>
+      <div><kbd>W</kbd> קפיצה (מדרגה 2)</div>
+      <div><kbd>R</kbd> זריקת חנית (בדרגה 3)</div>
       <div><kbd>P</kbd> השהיה</div>
     </div>
     <div class="slip tkeys">
@@ -585,9 +586,9 @@ function renderShop(){
 const WHEEL_SVG='<svg viewBox="-40 -40 80 80" aria-hidden="true"><circle r="36" fill="none" stroke="#d39a45" stroke-width="5"/><circle r="30" fill="none" stroke="#7c4f1c" stroke-width="2" stroke-dasharray="4 5"/><g stroke="#d39a45" stroke-width="2.5"><line x1="-34" y1="0" x2="34" y2="0"/><line x1="0" y1="-34" x2="0" y2="34"/><line x1="-24" y1="-24" x2="24" y2="24"/><line x1="-24" y1="24" x2="24" y2="-24"/></g><circle r="6" fill="#ffd36b"/></svg>';
 function wheelCard(){
   const t=G.tier,nx=TIERS[t+1],img=`<img class="sticker" src="${sticker({tier:nx?t+1:t})}" alt="">`;
-  const head=`<svg class="wsvg" viewBox="-40 -40 80 80" aria-hidden="true">${WHEEL_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>${img}<span class="lbl">גלגל האוגר · דרגה ${t+1}/${TIERS.length}</span>`;
+  const head=`<svg class="wsvg" viewBox="-40 -40 80 80" aria-hidden="true">${WHEEL_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>${img}<span class="lbl">גלגל האוגר, דרגה ${t+1} מתוך ${TIERS.length}</span>`;
   if(!nx)return `<div class="wheel">${head}<h3>${TIERS[t].name}</h3><p>הדרגה הגבוהה ביותר. אין לאן לרוץ.</p></div>`;
-  return `<div class="wheel">${head}<h3>${nx.name}</h3><p>${nx.perks}</p><button data-id="wheel" ${G.seeds<nx.cost?'disabled':''}>לרוץ בגלגל · ${nx.cost} ${FISH}</button></div>`;
+  return `<div class="wheel">${head}<h3>${nx.name}</h3><p>${nx.perks}</p><button data-id="wheel" ${G.seeds<nx.cost?'disabled':''}>לרוץ בגלגל ב-${nx.cost} ${FISH}</button></div>`;
 }
 function runWheel(){
   const nx=TIERS[G.tier+1];if(!nx||G.seeds<nx.cost)return;
@@ -605,7 +606,7 @@ function updateWheel(dt){
 // מילוי ג'ל: קונים לפי נקודות, GEL ז'ירז'ורים לנקודה
 function repairCard(it){
   const gr=G.granary,miss=Math.ceil(gr.max-gr.hp),can=Math.min(miss,Math.floor(G.seeds/GEL)),ten=Math.min(10,miss);
-  const b=(n,lab)=>`<button data-id="repair" data-n="${n}" ${n<1||G.seeds<GEL*n?'disabled':''}>${lab} · ${GEL*Math.max(1,n)} ${FISH}</button>`;
+  const b=(n,lab)=>`<button data-id="repair" data-n="${n}" ${n<1||G.seeds<GEL*n?'disabled':''}>${lab} ב-${GEL*Math.max(1,n)} ${FISH}</button>`;
   const btns=miss?b(1,'1 ג\'ל')+(ten>1?b(ten,ten+' ג\'ל'):'')+(can>ten?b(can,`הכול (${can})`):''):'<button disabled>מלא</button>';
   return `<div class="row"><h3>${it.name}</h3><p>${it.desc}</p><small>דאודורנט ${Math.ceil(gr.hp)}/${gr.max}</small><div class="rbtns">${btns}</div></div>`;
 }
