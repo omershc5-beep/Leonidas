@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ליאונידס פרומו</title>
+<link rel="stylesheet" href="../../kit/kit.css">
+<style>
+  /* סצנה 2: צילום מסך מוטה */
+  #s2 .shot{width:980px;transform:rotate(-5deg)}
+  #s2 .tag{position:absolute;top:560px;right:110px;transform:rotate(4deg)}
+  /* סצנה 3: מונה גלים */
+  #s3 .num{font-size:620px;line-height:.8;letter-spacing:-12px}
+  /* סצנה 4: ברק וקרניים */
+  #s4 .rays{position:absolute;width:2400px;height:2400px;left:50%;top:50%;margin:-1200px 0 0 -1200px}
+  #s4 .flash{position:absolute;inset:0;background:var(--ink)}
+  #s4 .display{position:relative}
+  /* סצנה 5: מדבקה של ליאונידס, חתוכה מצילום המסך */
+  #s5 .hero{width:620px;height:572px;background:url(assets/game.jpg) -350px -150px/2480px auto;transform:rotate(6deg);margin-bottom:70px}
+  #s5 .cta{margin-top:56px;font-size:54px;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:22px 52px;border-radius:var(--r)}
+</style>
+</head>
+<body>
+<div id="frame"><div id="cam">
+  <div class="grid"></div>
+
+  <section class="scene" id="s1">
+    <div class="display xl" id="h1a">300 ספרטנים?</div>
+  </section>
+
+  <section class="scene" id="s2">
+    <div class="shot"><img src="assets/game.jpg" alt=""></div>
+    <div class="display s tag"><span class="chip">אוגר אחד</span></div>
+  </section>
+
+  <section class="scene" id="s3">
+    <div class="display s accent">גל</div>
+    <div class="display num" id="wave">1</div>
+    <div class="body">עכברושים, קשתים, דגי מעמקים והקראקן</div>
+  </section>
+
+  <section class="scene" id="s4">
+    <svg class="rays" viewBox="-100 -100 200 200"><g fill="#e2774b" opacity=".6" id="rayg"></g></svg>
+    <div class="display l" id="sparta"><bdi>THIS IS</bdi><br><bdi>SPARTA!</bdi></div>
+    <div class="flash"></div>
+  </section>
+
+  <section class="scene" id="s5">
+    <div class="hero sticker"></div>
+    <div class="display xl" id="title">ליאונידס</div>
+    <div class="display s accent">האוגר המז'רז'ר</div>
+    <div class="cta">משחקים עכשיו בדפדפן</div>
+  </section>
+</div></div>
+<div id="caps"></div>
+
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../node_modules/gsap/dist/SplitText.min.js"></script>
+<script src="../../kit/kit.js"></script>
+<script>
+const { tl, video, scene, camera, shake, caption, slam, count } = Kit;
+const cuts = [0, 2, 4.4, 6.8, 9.2], END = 12;
+video({ duration: END });
+camera(cuts.slice(1), END);
+tl.to('.grid', { backgroundPosition: '0 0,0 270px,270px 0,0 0', ease: 'none', duration: END }, 0);
+
+// 1. הוק (0–2): שאלה גדולה שנוחתת
+scene('#s1', 0, 2);
+slam('#h1a', .05, { stagger: .035 });
+caption('מספיק אוגר אחד', .9, 1.1, 'אוגר');
+
+// 2. המנגנון (2–4.4): המשחק עצמו
+scene('#s2', 2, 4.4);
+tl.from('#s2 .shot', { x: -900, rotation: -20, duration: .6, ease: 'expo.out' }, 2)
+  .to('#s2 .shot', { rotation: -2, scale: 1.08, duration: 2.4, ease: 'none' }, 2)
+  .from('#s2 .tag', { scale: 0, rotation: 30, duration: .45, ease: 'back.out(3)' }, 2.5);
+caption('מגן על הדאודורנט', 2.7, 1.6, 'הדאודורנט');
+
+// 3. ההסלמה (4.4–6.8): גל אחרי גל
+scene('#s3', 4.4, 6.8);
+count('#wave', 35, 4.5, 1.6, 1);
+tl.from('#s3 .num', { scale: .4, duration: .5, ease: 'expo.out' }, 4.4)
+  .from('#s3 .body', { y: 60, autoAlpha: 0, duration: .4, ease: 'power3.out' }, 4.9);
+caption('גל אחרי גל', 5.2, 1.5, 'גל');
+
+// 4. הגילוי (6.8–9.2): מתקפת ספרטה
+scene('#s4', 6.8, 9.2);
+const g = document.getElementById('rayg');
+for (let i = 0; i < 18; i++) g.insertAdjacentHTML('beforeend', `<polygon points="0,0 -6,-100 6,-100" transform="rotate(${i * 20})"/>`);
+tl.fromTo('#s4 .flash', { autoAlpha: 1 }, { autoAlpha: 0, duration: .35, ease: 'power2.out' }, 6.8)
+  .fromTo('#s4 .rays', { rotation: 0, scale: .3 }, { rotation: 60, scale: 1, duration: 2.4, ease: 'power2.out' }, 6.8);
+slam('#sparta', 6.85, { stagger: .03 });
+shake(6.85, 26, .5);
+caption('מתקפת ספרטה', 7.6, 1.5, 'ספרטה');
+
+// 5. קריאה לפעולה (9.2–12)
+scene('#s5', 9.2, END);
+tl.from('#s5 .hero', { y: -700, rotation: -30, duration: .7, ease: 'back.out(1.6)' }, 9.2);
+slam('#title', 9.45);
+tl.from('#s5 .accent', { autoAlpha: 0, y: 40, duration: .4 }, 9.9)
+  .from('#s5 .cta', { scale: 0, duration: .5, ease: 'back.out(2.5)' }, 10.2)
+  .to('#s5 .cta', { scale: 1.06, duration: .4, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 10.8);
+</script>
+</body>
+</html>

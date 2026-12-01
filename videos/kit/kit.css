@@ -1,0 +1,56 @@
+/* ערכת הסגנון של הסרטונים. כל פרויקט טוען את הקובץ הזה. */
+@import url('https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=block');
+
+:root{
+  /* מצב A: הסבר. רשת אינדיגו */
+  --indigo:#17163a; --indigo-2:#221f52; --grid:rgba(150,146,255,.11);
+  --ink:#f4efe7; --muted:#b7b3d8; --accent:#e2774b; --accent-ink:#2a1208;
+  /* מצב B: פרומו קולנועי. בסיס כהה וגרייד מעומעם */
+  --night:#14110f; --bone:#e9e1d3;
+  --r:28px;                       /* רדיוס אחד לכל דבר */
+  --display:'Karantina',serif; --body:'IBM Plex Sans Hebrew',sans-serif;
+  --W:1080px; --H:1920px;
+  --safe-top:220px; --safe-bottom:380px; --safe-side:72px;   /* אזורים שהממשק של רילס/טיקטוק מכסה */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--indigo);color:var(--ink);font-family:var(--body)}
+body{direction:rtl}
+
+/* המצלמה: כל מה שזז יחד יושב בתוך #cam. kit.js מזיז אותה כל הזמן */
+#frame{position:absolute;inset:0;overflow:hidden}
+#cam{position:absolute;inset:-6%;transform-origin:50% 50%}
+
+/* רקע רשת אינדיגו (מצב A) */
+.grid{position:absolute;inset:0;background:
+  radial-gradient(120% 70% at 50% 35%,transparent 40%,rgba(8,7,30,.75) 100%),
+  linear-gradient(var(--grid) 2px,transparent 2px) 0 0/90px 90px,
+  linear-gradient(90deg,var(--grid) 2px,transparent 2px) 0 0/90px 90px,
+  linear-gradient(180deg,var(--indigo-2),var(--indigo))}
+
+/* סצנה: שכבה בגודל מלא. kit.js מציג רק את הסצנה הפעילה */
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden}
+
+/* טיפוגרפיה */
+.display{font-family:var(--display);font-weight:700;line-height:.86;letter-spacing:-3px;text-align:center}
+.xl{font-size:340px}.l{font-size:230px}.m{font-size:150px}.s{font-size:92px;letter-spacing:-1px}
+.body{font-family:var(--body);font-size:46px;font-weight:500;color:var(--muted);text-align:center}
+.accent{color:var(--accent)}
+.chip{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:.06em .28em .02em;border-radius:var(--r)}
+
+/* כתוביות: 1 עד 3 מילים, מילת מפתח בצבע ההדגשה */
+#caps{position:absolute;left:var(--safe-side);right:var(--safe-side);bottom:calc(var(--safe-bottom) + 40px);display:flex;justify-content:center;pointer-events:none}
+.cap{position:absolute;bottom:0;font-family:var(--display);font-weight:700;font-size:118px;letter-spacing:-2px;line-height:1;white-space:nowrap;
+  text-shadow:0 6px 0 rgba(8,7,30,.55)}
+.cap .w{display:inline-block;margin:0 .12em}
+.cap .key{color:var(--accent)}
+
+/* תמונה אמיתית: צילום מסך מוטה או מדבקה */
+.shot{border-radius:var(--r);box-shadow:0 40px 80px rgba(6,5,24,.55);overflow:hidden}
+.shot img{display:block;width:100%}
+.sticker{border-radius:var(--r);outline:14px solid var(--ink);box-shadow:0 30px 60px rgba(6,5,24,.5)}
+
+/* מצב B: פסי לטרבוקס בתוך אנכי, וגרייד אפור→צבע דרך --sat */
+.modeB{background:var(--night)}
+.letterbox::before,.letterbox::after{content:'';position:absolute;left:0;right:0;height:var(--bar,260px);background:var(--night);z-index:50}
+.letterbox::before{top:0}.letterbox::after{bottom:0}
+.grade{filter:saturate(var(--sat,0)) contrast(1.05) brightness(.95)}
