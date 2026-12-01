@@ -22,7 +22,8 @@
   --night:#1d120e;--cream:#f4e8d2;--accent:#c4381f;--accent-d:#8a2513;--gold:#e8b04a;
   --r:10px;--disp:"Karantina",serif;--body:"IBM Plex Sans Hebrew",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
-html,body{height:100%;background:var(--night);color:var(--ink);font:16px/1.45 var(--body);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--night);color:var(--ink);font:16px/1.45 var(--body);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,label,.sticker{touch-action:manipulation}
 button{font-family:var(--body)}
 [hidden]{display:none!important}
 #stage.intro #hud{visibility:hidden}
@@ -168,22 +169,23 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:700 12px var(--b
 /* ---- touch controls: they live in the screen corners, outside the 16:9 picture where possible ---- */
 #touch{position:absolute;inset:0;display:none;pointer-events:none;z-index:3;direction:ltr}
 .touch #touch.live{display:block}
-#touch .grp{position:absolute;bottom:max(3cqh,env(safe-area-inset-bottom));display:grid;gap:2.2cqh;pointer-events:auto}
+/* קטנים ושקופים, כדי שיראו את העכברושים שעוברים מאחוריהם */
+#touch .grp{position:absolute;bottom:max(2.5cqh,env(safe-area-inset-bottom));display:grid;gap:1.6cqh;pointer-events:auto}
 #touch .move{left:max(2.5cqh,env(safe-area-inset-left));grid-template-columns:auto auto;grid-template-areas:"jump jump" "left right"}
 #touch .acts{right:max(2.5cqh,env(safe-area-inset-right));grid-template-areas:"throw amit kick" ".     block atk";align-items:end;justify-items:center}
-#touch button{position:relative;overflow:hidden;width:max(54px,17cqh);height:max(54px,17cqh);border-radius:var(--r);border:1.5px solid #f4e8d26b;background:#1d120e99;color:var(--cream);font:700 max(13px,3.8cqh) var(--body);touch-action:none;display:grid;place-items:center;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-#touch button:active,#touch button.down{background:#f4e8d240}
-#touch button .ico{width:46%;height:46%;stroke-width:2.8}
+#touch button{position:relative;overflow:hidden;width:max(46px,13cqh);height:max(46px,13cqh);border-radius:var(--r);border:1.5px solid #f4e8d24d;background:#1d120e40;color:var(--cream);font:700 max(12px,3.1cqh) var(--body);text-shadow:0 1px 3px var(--night);touch-action:none;display:grid;place-items:center}
+#touch button:active,#touch button.down{background:#f4e8d233;border-color:#f4e8d2a6}
+#touch button .ico{width:46%;height:46%;stroke-width:2.8;filter:drop-shadow(0 1px 2px var(--night))}
 #touch button span{position:relative}
 #touch [data-k=left]{grid-area:left}#touch [data-k=right]{grid-area:right}
-#touch [data-k=jump]{grid-area:jump;justify-self:center;height:max(44px,12cqh)}
-#touch [data-k=attack]{grid-area:atk;width:max(70px,24cqh);height:max(70px,24cqh);background:#c4381fcc;border-color:#f4e8d299;font-size:max(15px,4.6cqh)}
+#touch [data-k=jump]{grid-area:jump;justify-self:center;height:max(38px,9cqh)}
+#touch [data-k=attack]{grid-area:atk;width:max(58px,17cqh);height:max(58px,17cqh);background:#c4381f59;border-color:#f4e8d266;font-size:max(13px,3.6cqh)}
 #touch [data-k=block]{grid-area:block}
-#touch [data-k=kick]{grid-area:kick;width:max(70px,24cqh)}
+#touch [data-k=kick]{grid-area:kick;width:max(58px,17cqh)}
 #touch [data-k=amit]{grid-area:amit}
 #touch [data-k=throw]{grid-area:throw}
-#touch [data-k=kick] i{position:absolute;inset:0;background:#c4381fd9;transform-origin:bottom}
-#touch button.off{opacity:.4}
+#touch [data-k=kick] i{position:absolute;inset:0;background:#c4381f59;transform-origin:bottom}
+#touch button.off{opacity:.35}
 @media (prefers-reduced-motion:reduce){.fill{transition:none}.wheel .wsvg,.split.go span,.overlay.on .panel,.sticker.wiggle{animation:none}.sticker,.btn{transition:none}}
 </style>
 </head>
@@ -1139,6 +1141,15 @@ function goWide(){if(!TOUCH||!fsReq||fsEl())return;try{Promise.resolve(fsReq.cal
 $('fsBtn').hidden=!(TOUCH&&fsReq);
 $('fsBtn').addEventListener('click',()=>{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goWide();});
 addEventListener('contextmenu',e=>e.preventDefault());
+/* בלי זום: iOS מתעלם מ-user-scalable=no, אז חוסמים צביטה ודאבל-טאפ, ואם בכל זאת נכנס זום מחזירים אותו */
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+let lastTouch=0;
+document.addEventListener('touchend',e=>{const t=Date.now(),tg=e.target.closest&&e.target.closest('button,input,label');
+  if(t-lastTouch<350&&!tg)e.preventDefault();lastTouch=t;setTimeout(unzoom,60);},{passive:false});
+const vpMeta=document.querySelector('meta[name=viewport]'),vpBase=vpMeta.content;
+function unzoom(){const v=window.visualViewport;if(!v||v.scale<=1.01)return;vpMeta.content=vpBase.replace('maximum-scale=1','maximum-scale=1.01');requestAnimationFrame(()=>{vpMeta.content=vpBase;});}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(unzoom.t);unzoom.t=setTimeout(unzoom,500);});
 $('startBtn').addEventListener('click',()=>{goWide();startGame();});
 $('againBtn').addEventListener('click',()=>{goWide();startGame();});
 $('nextBtn').addEventListener('click',startWave);
