@@ -170,7 +170,7 @@ kbd{display:inline-block;min-width:1.9em;text-align:center;font:700 12px var(--b
 #touch{position:absolute;inset:0;display:none;pointer-events:none;z-index:3;direction:ltr}
 .touch #touch.live{display:block}
 /* קטנים ושקופים, כדי שיראו את העכברושים שעוברים מאחוריהם */
-#touch .grp{position:absolute;bottom:max(2.5cqh,env(safe-area-inset-bottom));display:grid;gap:1.6cqh;pointer-events:auto}
+#touch .grp{touch-action:none;position:absolute;bottom:max(2.5cqh,env(safe-area-inset-bottom));display:grid;gap:1.6cqh;pointer-events:auto}
 #touch .move{left:max(2.5cqh,env(safe-area-inset-left));grid-template-columns:auto auto;grid-template-areas:"jump jump" "left right"}
 #touch .acts{right:max(2.5cqh,env(safe-area-inset-right));grid-template-areas:"throw amit kick" ".     block atk";align-items:end;justify-items:center}
 #touch button{position:relative;overflow:hidden;width:max(46px,13cqh);height:max(46px,13cqh);border-radius:var(--r);border:1.5px solid #f4e8d24d;background:#1d120e40;color:var(--cream);font:700 max(12px,3.1cqh) var(--body);text-shadow:0 1px 3px var(--night);touch-action:none;display:grid;place-items:center}
@@ -1144,8 +1144,11 @@ addEventListener('contextmenu',e=>e.preventDefault());
 /* בלי זום: iOS מתעלם מ-user-scalable=no, אז חוסמים צביטה ודאבל-טאפ, ואם בכל זאת נכנס זום מחזירים אותו */
 for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+// כפתורי המגע עובדים על pointer events, אז ה-touch events שלהם לא נחוצים. בלי preventDefault, הקשה כפולה על חנית בזמן שאצבע אחרת מחזיקה תנועה נראית לספארי כמו דאבל-טאפ, והוא עושה זום
+const noGest=e=>{const el=e.target.closest?e.target:e.target.parentElement;if(el&&(el.closest('#touch')||(state==='play'&&!el.closest('button'))))e.preventDefault();};
+document.addEventListener('touchstart',noGest,{passive:false});
 let lastTouch=0;
-document.addEventListener('touchend',e=>{const t=Date.now(),tg=e.target.closest&&e.target.closest('button,input,label');
+document.addEventListener('touchend',e=>{const t=Date.now(),tg=e.target.closest&&e.target.closest('button,input,label');noGest(e);
   if(t-lastTouch<350&&!tg)e.preventDefault();lastTouch=t;setTimeout(unzoom,60);},{passive:false});
 const vpMeta=document.querySelector('meta[name=viewport]'),vpBase=vpMeta.content;
 function unzoom(){const v=window.visualViewport;if(!v||v.scale<=1.01)return;vpMeta.content=vpBase.replace('maximum-scale=1','maximum-scale=1.01');requestAnimationFrame(()=>{vpMeta.content=vpBase;});}
